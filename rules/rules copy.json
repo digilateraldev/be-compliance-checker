@@ -1,0 +1,503 @@
+{
+  "schema_version": "1.0",
+  "jurisdiction": "IN",
+  "code": "UCPMP-2024",
+  "last_updated": "2025-08-28",
+  "constants": {
+    "brand_reminder_cap_inr": 1000,
+    "samples_per_drug_per_hcp_per_year": 12,
+    "samples_value_cap_pct_domestic_sales": 2
+  },
+  "rules": [
+    {
+      "id": "promo-preapproval",
+      "label": "Promotion prior to marketing approval",
+      "severity": "HIGH",
+      "type": "regex",
+      "tags": ["promotion", "approval"],
+      "pattern": "\\b(pre[- ]?launch|launching\\s+soon|coming\\s+soon|prebook|book\\s+now|now\\s+available\\s+before\\s+approval)\\b",
+      "message": "Do not promote before regulatory/marketing approval.",
+      "suggestion": "Remove promotional language until DCGI/appropriate approval is granted."
+    },
+    {
+      "id": "truthful-balanced",
+      "label": "Unqualified claims (truthful/balanced requirement)",
+      "severity": "MEDIUM",
+      "type": "regex",
+      "tags": ["balance"],
+      "pattern": "\\b(safe\\s*for\\s*all|no\\s*risks?|zero\\s*side\\s*effects|risk[- ]free)\\b",
+      "message": "Claims must be accurate, balanced and not misleading; avoid absolute safety statements.",
+      "suggestion": "Qualify with approved label info and include risk/limitations where relevant."
+    },
+    {
+      "id": "comparative-superlative",
+      "label": "Comparative/superlative claims",
+      "severity": "HIGH",
+      "type": "regex",
+      "tags": ["claims", "comparative"],
+        "pattern": "\\b(best|no\\.?\\s*1|#1|market\\s*leader|leading|superior|safest|most\\s+effective|unmatched|unbeatable|state[- ]of[- ]the[- ]art)\\b",
+      "message": "Comparative/superlative claims require robust head-to-head evidence and prior approvals.",
+      "suggestion": "Use neutral wording with references (e.g., “supported by studies [1]”)."
+    },
+    {
+      "id": "explicit-comparison",
+      "label": "‘Better/safer/stronger than’ comparisons",
+      "severity": "HIGH",
+      "type": "regex",
+      "tags": ["claims", "comparative"],
+      "pattern": "\\b(better|safer|stronger|more\\s+effective|fewer\\s+side\\s*effects)\\s+(than|vs\\.?|versus)\\b",
+      "message": "Direct comparisons must be substantiated and permitted; avoid disparagement.",
+      "suggestion": "Cite head-to-head data or remove the comparison."
+    },
+    {
+      "id": "price-superlatives",
+      "label": "Price superlatives",
+      "severity": "MEDIUM",
+      "type": "regex",
+      "tags": ["price"],
+      "pattern": "\\b(cheapest|lowest\\s+price|best\\s+price|price\\s+match\\s+guarantee)\\b",
+      "message": "Price superlatives are comparative claims and typically not appropriate in HCP promotion.",
+      "suggestion": "Avoid absolute price claims; focus on clinical value with evidence."
+    },
+    {
+      "id": "guarantees-promises",
+      "label": "Guarantees / absolute promises",
+      "severity": "HIGH",
+      "type": "regex",
+      "tags": ["promises"],
+      "pattern": "\\b(guarantee(?:d)?|assured|will\\s+(?:cure|eliminate|reverse)|100%\\s*(?:results?|cure|safe|efficacy)|no\\s+side\\s*effects|permanent\\s+results?|in\\s+\\d+\\s*(?:days?|weeks?))\\b",
+
+      "message": "Absolute promises violate UCPMP; avoid guarantees and absolutes.",
+      "suggestion": "Use qualified, evidence-linked language (e.g., “associated with improvements…”)."
+    },
+    {
+      "id": "overbroad-population",
+      "label": "Over-broad population statements",
+      "severity": "MEDIUM",
+      "type": "regex",
+      "tags": ["indication"],
+      "pattern": "\\b(all|every|any|each)\\s+(patient|people|adult|child(?:ren)?|pregnant\\s+women|elderly|senior(?:s)?)\\b",
+      "message": "Over-broad statements can imply off-label or non-indicated use.",
+      "suggestion": "Qualify to approved indication/subgroup (e.g., “appropriate adult T2D patients…”)."
+    },
+    {
+      "id": "sensitive-populations",
+      "label": "Sensitive populations mentioned",
+      "severity": "MEDIUM",
+      "type": "regex",
+      "tags": ["labeling"],
+      "pattern": "\\b(pediatric|children|neonatal|pregnant|pregnancy|lactating|breast\\s*feeding|renal\\s*impairment|hepatic\\s*impairment)\\b",
+      "message": "Ensure usage is on-label and appropriately qualified for these populations.",
+      "suggestion": "Confirm label restrictions and add necessary qualifiers or remove."
+    },
+    {
+      "id": "offlabel",
+      "label": "Potential off-label promotion",
+      "severity": "HIGH",
+      "type": "regex",
+      "tags": ["offlabel"],
+      "pattern": "\\b(off[- ]label|unapproved\\s+use|experimental\\s+use|cosmetic\\s+use\\s+of\\s+rx)\\b",
+      "message": "Off-label promotion is prohibited.",
+      "suggestion": "Remove off-label references from promotional materials."
+    },
+    {
+      "id": "clinical-claim-citation",
+      "label": "Clinical effect claim without citation",
+      "severity": "MEDIUM",
+      "type": "regex",
+      "tags": ["citations"],
+      "pattern": "\\b(reduces?|improves?|increases?|decreases?|lowers?|raises?|non[- ]?inferior|superior|superiority|non[- ]?inferiority)\\b\\s+(mortality|morbidity|hb?a1c|weight|bmi|bp|blood\\s*pressure|ldl|hdl|triglycerides?|cv\\s*events?|mi|stroke|hospitali[sz]ation|adherence|quality\\s*of\\s*life|qol)\\b(?![^\\[]*\\[[0-9]+\\])",
+      "message": "Efficacy/safety/HEOR claims must be referenced.",
+      "suggestion": "Append a numbered reference [n] and include a bibliography."
+    },
+    {
+      "id": "data-on-file",
+      "label": "‘Data on file’ usage",
+      "severity": "LOW",
+      "type": "regex",
+      "tags": ["citations"],
+      "pattern": "\\b(data\\s+on\\s+file)\\b",
+      "message": "Ensure data on file is traceable and available to MLR on request.",
+      "suggestion": "Prefer published citations; keep traceability for DoF."
+    },
+    {
+      "id": "risk-balance",
+      "label": "Risk/limitations balance",
+      "severity": "LOW",
+      "type": "regex",
+      "tags": ["balance"],
+      "pattern": "\\b(adverse\\s*events?|side\\s*effects?|contraindications?|warnings?|precautions?)\\b",
+      "message": "Ensure risks/limitations are presented where claims are made.",
+      "suggestion": "Add brief safety statement consistent with label and audience."
+    },
+    {
+      "id": "use-of-new",
+      "label": "Use of ‘new’",
+      "severity": "LOW",
+      "type": "regex",
+      "tags": ["claims"],
+      "pattern": "\\b(new|brand\\s*new|all[- ]new)\\b",
+      "message": "‘New’ can mislead if product is on market > ~1 year.",
+      "suggestion": "Avoid ‘new’ unless objectively verifiable and recently approved."
+    },
+    {
+      "id": "d2c-rx",
+      "label": "Direct-to-consumer promotion of Rx",
+      "severity": "HIGH",
+      "type": "regex",
+      "scope": "patient",
+      "tags": ["audience"],
+      "pattern": "\\b(ask\\s+your\\s+doctor\\s+to\\s+prescribe|buy\\s+now|order\\s+now|shop\\s+now|call\\s+to\\s+prescribe|get\\s+this\\s+prescription\\s+drug\\s+now)\\b",
+      "message": "Promotion of Rx drugs to the public is restricted; use unbranded disease awareness only.",
+      "suggestion": "Restrict to HCP channels or convert to unbranded education."
+    },
+    {
+      "id": "hcp-disclaimer",
+      "label": "HCP-only disclaimer required",
+      "severity": "LOW",
+      "type": "requirement",
+      "scope": "hcp",
+      "tags": ["disclaimer"],
+      "requires": "This material is intended for healthcare professionals in India.",
+      "message": "HCP-facing assets should declare intended audience.",
+      "suggestion": "Add: “This material is intended for healthcare professionals in India.”"
+    },
+    {
+      "id": "disease-awareness-branding",
+      "label": "Disease awareness disguised promotion",
+      "severity": "MEDIUM",
+      "type": "regex",
+      "tags": ["awareness"],
+      "pattern": "\\b(disease\\s+awareness|public\\s+service\\s+message|PSA)\\b.*\\b(brand|trade\\s*name|logo\\s*of\\s*rx\\s*drug)\\b",
+      "message": "Disease-awareness content should not include Rx brand promotion.",
+      "suggestion": "Remove brand references; keep it unbranded and educational."
+    },
+    {
+      "id": "endorsements",
+      "label": "Endorsements/testimonials/celebrity",
+      "severity": "MEDIUM",
+      "type": "regex",
+      "tags": ["endorsement"],
+      "pattern": "\\b(celebrity|brand\\s+ambassador|endorse(?:ment|s)|testimonial|influencer|paid\\s+review)\\b",
+      "message": "Endorsements/testimonials for Rx medicines are generally inappropriate.",
+      "suggestion": "Remove endorsements; keep communication scientific and unbiased."
+    },
+    {
+      "id": "disparagement",
+      "label": "Disparaging competitors/HCPs",
+      "severity": "MEDIUM",
+      "type": "regex",
+      "tags": ["ethics"],
+      "pattern": "\\b(inferior\\s+brand|fake\\s+drug|quack|avoid\\s+doctor\\b|don’t\\s+prescribe\\s+\\w+)\\b",
+      "message": "Do not disparage competitors or HCPs.",
+      "suggestion": "Use factual, referenced content without disparagement."
+    },
+    {
+      "id": "gifts-benefits",
+      "label": "Gifts/benefits/hospitality/travel",
+      "severity": "HIGH",
+      "type": "regex",
+      "tags": ["inducements"],
+      "pattern": "\\b(gift|freebie|goodie|hamper|cashback|coupon|voucher|raffle|lucky\\s*draw|prize|giveaway|sponsorship|sponsor\\s+(?:travel|airfare|hotel|stay|accommodation)|hospitality|entertainment|tickets?)\\b",
+      "message": "Providing gifts, benefits, hospitality or travel to HCPs/their families is prohibited.",
+      "suggestion": "Remove inducements; focus on scientific exchange."
+    },
+    {
+      "id": "honorarium-check",
+      "label": "Honorarium/fees for services",
+      "severity": "MEDIUM",
+      "type": "regex",
+      "tags": ["consultancy"],
+      "pattern": "\\b(honorarium|consultancy\\s*fee|speaker\\s*fee|remuneration)\\b",
+      "message": "Honoraria are permitted only for bona fide, contracted services with tax compliance.",
+      "suggestion": "Ensure formal agreement, defined deliverables, and compliance."
+    },
+    {
+      "id": "brand-reminder-cap",
+      "label": "Brand reminder items — ₹1,000 cap",
+      "severity": "HIGH",
+      "type": "numeric",
+      "tags": ["brand-reminder", "value-cap"],
+      "context_keywords": ["book", "calendar", "diary", "journal", "e-journal", "model", "clinical treatment guidelines", "brand reminder"],
+      "amount_pattern": "(?:₹|INR)\\s*([0-9]+(?:,[0-9]{3})*)",
+      "operator": ">",
+      "limit_inr": 1000,
+      "message": "Informational/educational items must be ≤ ₹1,000 per item.",
+      "suggestion": "Reduce value ≤ ₹1,000 or remove the item."
+    },
+    {
+      "id": "samples-count-cap",
+      "label": "Free samples — ≤12 packs per drug per HCP/year",
+      "severity": "HIGH",
+      "type": "numeric",
+      "tags": ["samples", "cap"],
+      "context_keywords": ["sample", "free sample", "starter pack"],
+      
+"pattern": "\\b(([1-9][0-9]?)\\s*(packs?|packages?|units?)|starter\\s+pack)\\b",
+
+      "operator": ">",
+      "limit_count": 12,
+      "message": "Do not exceed 12 sample packs per drug per HCP per year.",
+      "suggestion": "Limit to ≤12 and mark ‘free medical sample not for sale’."
+    },
+    {
+      "id": "samples-value-cap",
+      "label": "Free samples — value ≤2% of domestic sales",
+      "severity": "HIGH",
+      "type": "numeric",
+      "tags": ["samples", "cap"],
+      "context_keywords": ["sample", "free sample", "starter pack"],
+      "amount_pattern": "(?:₹|INR)\\s*([0-9]+(?:,[0-9]{3})*)",
+      "operator": ">PERCENT_OF_DOMESTIC_SALES",
+      "limit_percent": 2,
+      "message": "Total annual value of free samples must not exceed 2% of domestic sales.",
+      "suggestion": "Reduce sample outlay to ≤2% of annual domestic sales."
+    },
+    {
+      "id": "samples-marking",
+      "label": "Sample pack marking",
+      "severity": "MEDIUM",
+      "type": "requirement",
+      "tags": ["samples"],
+      "requires": "free medical sample not for sale",
+      "message": "Each sample should carry a clear ‘not for sale’ legend.",
+      "suggestion": "Add “free medical sample not for sale” to packs."
+    },
+    {
+      "id": "samples-to-public",
+      "label": "Samples to general public",
+      "severity": "HIGH",
+      "type": "regex",
+      "tags": ["samples", "audience"],
+      "pattern": "\\b(distribute\\s+samples\\s+to\\s+(?:patients|public|attendees|consumers))\\b",
+      "message": "Samples are for persons qualified to prescribe; not for the public.",
+      "suggestion": "Restrict samples to HCPs and maintain logs."
+    },
+    {
+      "id": "cme-foreign",
+      "label": "CME/Conference outside India",
+      "severity": "HIGH",
+      "type": "regex",
+      "tags": ["events"],
+      "pattern": "\\b(CME|conference|congress|symposium|workshop)\\b.*\\b(Dubai|Singapore|Bangkok|Thailand|Malaysia|London|UK|United\\s+Kingdom|Paris|France|USA|United\\s+States|New\\s+York|Chicago|Germany|Italy|Spain|Europe|Sri\\s*Lanka|Nepal|Bali|Indonesia|Hong\\s*Kong|UAE|Qatar|Doha|Oman|Saudi|Japan|Korea|Australia|New\\s+Zealand)\\b",
+      "message": "Foreign locations for company-supported CME/CPD are not permitted.",
+      "suggestion": "Host events within India; keep scientific agenda and disclosures."
+    },
+    {
+      "id": "cme-travel-hosp",
+      "label": "CME travel/hospitality support",
+      "severity": "HIGH",
+      "type": "regex",
+      "tags": ["events", "inducements"],
+      "pattern": "\\b(sponsor(?:ing)?|reimburse(?:ment|)|pay(?:ing|)\\s+for)\\b.*\\b(travel|airfare|flight|train|hotel|stay|accommodation|visa|tour|sightseeing|meal|entertainment)\\b",
+      "message": "Sponsoring HCP travel/hospitality is prohibited.",
+      "suggestion": "Remove travel/hospitality sponsorship."
+    },
+    {
+      "id": "cme-disclosure",
+      "label": "CME/CPD expenditure disclosure",
+      "severity": "LOW",
+      "type": "requirement",
+      "tags": ["events", "transparency"],
+      "requires": "disclosure of CME/CPD expenditure on company website",
+      "message": "UCPMP expects disclosure of CME/CPD expenditure.",
+      "suggestion": "Maintain records and publish expenditure summary per policy."
+    },
+    {
+      "id": "mlr-approval-mention",
+      "label": "MLR approval/traceability markers",
+      "severity": "LOW",
+      "type": "requirement",
+      "tags": ["process"],
+      "requires": "For MLR review only",
+      "message": "Draft assets should carry internal review markers as applicable.",
+      "suggestion": "Include internal review footer (e.g., ‘For MLR review only’)."
+    },
+    {
+      "id": "retail-incentives",
+      "label": "Retailer/chemist inducements",
+      "severity": "HIGH",
+      "type": "regex",
+      "tags": ["inducements", "trade"],
+      "pattern": "\\b(retailer|chemist|stockist|distributor)\\b.*\\b(incentive|rebate|cashback|gift|scheme|contest|lucky\\s*draw|trip)\\b",
+      "message": "Inducements to trade stakeholders to influence prescriptions are not compliant.",
+      "suggestion": "Avoid inducements; follow fair trade practices."
+    },
+    {
+      "id": "social-media-promotion",
+      "label": "Public social media Rx promotion",
+      "severity": "HIGH",
+      "type": "regex",
+      "tags": ["social"],
+      "pattern": "\\b(Facebook|Instagram|YouTube|Twitter|X|LinkedIn|Reels|Shorts)\\b.*\\b(promote|ad|advertise|boost)\\b.*\\b(Rx|prescription\\s*medicine|schedule\\s*H)\\b",
+      "message": "Public Rx promotion on social media is restricted; use gated HCP platforms.",
+      "suggestion": "Restrict to HCP-only portals or convert to unbranded education."
+    },
+    {
+      "id": "patient-incentives",
+      "label": "Patient incentives/giveaways",
+      "severity": "HIGH",
+      "type": "regex",
+      "tags": ["inducements", "patient"],
+      "pattern": "\\b(free\\s*(?:gift|goodie|hamper)|voucher|coupon|cashback|raffle|lottery|lucky\\s*draw|win\\s+a\\s+prize)\\b",
+      "message": "Inducing demand among patients with incentives is not compliant.",
+      "suggestion": "Remove giveaways; provide education/adherence support instead."
+    },
+    {
+      "id": "clinical-graphics-manipulation",
+      "label": "Misleading charts/graphics",
+      "severity": "MEDIUM",
+      "type": "regex",
+      "tags": ["graphics"],
+      "pattern": "\\b(graph|chart|figure)\\b.*\\b(not\\s+to\\s+scale|illustrative\\s+only)\\b",
+      "message": "Ensure visuals are not misleading and are accurately scaled/labeled.",
+      "suggestion": "Add clear axes, scales, sources; avoid distortions."
+    },
+    {
+      "id": "smoking-gun-words",
+      "label": "High-risk phrasing",
+      "severity": "HIGH",
+      "type": "regex",
+      "tags": ["promises", "comparative"],
+      "pattern": "\\b(cure|cures|miracle|miracles|promise|promises|magic|instant|overnight|guarantee|zero\\s*risk|side\\s*effects?\\s*free)\\b",
+      "message": "High-risk words often imply promises or exaggeration.",
+      "suggestion": "Replace with balanced, evidence-based phrasing."
+    },
+    {
+      "id": "brand-name-visibility",
+      "label": "Brand prominence in awareness pieces",
+      "severity": "MEDIUM",
+      "type": "regex",
+      "tags": ["awareness"],
+      "pattern": "\\bdisease\\s+awareness\\b.*\\b(brand\\s*logo|brand\\s*name|trade\\s*name)\\b",
+      "message": "Keep branded elements out of disease-awareness communication.",
+      "suggestion": "Use corporate logo (if needed) without Rx brand naming."
+    },
+    {
+      "id": "prescribing-info-availability",
+      "label": "Availability of prescribing info",
+      "severity": "LOW",
+      "type": "requirement",
+      "scope": "hcp",
+      "tags": ["labeling"],
+      "requires": "Refer to full prescribing information before use",
+      "message": "Include a pointer to approved prescribing information for HCPs.",
+      "suggestion": "Add: “Refer to full prescribing information before use.”"
+    },
+    {
+      "id": "samples-records",
+      "label": "Sample logs & records",
+      "severity": "LOW",
+      "type": "requirement",
+      "tags": ["samples", "records"],
+      "requires": "sample record maintained",
+      "message": "Maintain records of samples supplied to prescribers.",
+      "suggestion": "Ensure internal logs mention ‘sample record maintained’ or equivalent."
+    },
+    {
+      "id": "mr-training",
+      "label": "MR conduct/training mention",
+      "severity": "LOW",
+      "type": "requirement",
+      "tags": ["mr", "training"],
+      "requires": "medical representative training on UCPMP",
+      "message": "Companies must enforce compliance via MR training and contracts.",
+      "suggestion": "Include a note that MR training on UCPMP is ensured."
+    },
+    {
+      "id": "comparative-disclaimer",
+      "label": "Comparative claims disclaimer",
+      "severity": "LOW",
+      "type": "requirement",
+      "tags": ["comparative"],
+      "requires": "comparisons based on cited sources",
+      "message": "Comparisons should clearly be based on cited sources.",
+      "suggestion": "Add a line: “Comparisons based on cited sources.”"
+    },
+    {
+      "id": "patient-education-tone",
+      "label": "Patient-facing tone for Rx topics",
+      "severity": "LOW",
+      "type": "regex",
+      "scope": "patient",
+      "tags": ["patient"],
+      "pattern": "\\b(ask\\s+your\\s+doctor|consult\\s+your\\s+physician|medical\\s+advice)\\b",
+      "message": "Patient content should encourage consultation, not promote Rx brands.",
+      "suggestion": "Retain counselling tone; avoid brand push."
+    },
+    
+
+
+    {
+  "id": "testimonials",
+  "label": "Patient testimonials/claims",
+  "severity": "MEDIUM",
+  "type": "regex",
+  "tags": ["endorsement"],
+  "pattern": "\\b(patients?\\s+say|patient\\s+stories?|testimonial)\\b",
+  "message": "Patient testimonials are not permitted in Rx promotion.",
+  "suggestion": "Remove testimonials; rely on scientific evidence."
+},
+{
+      "id": "clinically-proven-no-citation",
+      "label": "Use of 'clinically proven' without citation",
+      "severity": "HIGH",
+      "type": "regex",
+      "tags": ["claims", "citations"],
+      "pattern": "\\b(clinically\\s+proven|clinically\\s+tested)\\b(?![^\\[]*\\[[0-9]+\\])",
+      "message": "‘Clinically proven’ must be supported by citations.",
+      "suggestion": "Cite the supporting study [n], or rephrase to remove the claim."
+    },
+    {
+      "id": "evidence-claim-no-citation",
+      "label": "Evidence/study claim without citation",
+      "severity": "MEDIUM",
+      "type": "regex",
+      "tags": ["claims", "citations"],
+      "pattern": "\\b(studies\\s+show|evidence\\s+shows|research\\s+indicates|data\\s+shows)\\b(?![^\\[]*\\[[0-9]+\\])",
+      "message": "Evidence-based claims must be supported by citations.",
+      "suggestion": "Include a numbered reference [n] or reword the statement."
+    },
+    {
+      "id": "no-side-effects",
+      "label": "Claim of 'no side effects'",
+      "severity": "HIGH",
+      "type": "regex",
+      "tags": ["safety"],
+      "pattern": "\\b(no\\s+side\\s*effects|zero\\s+side\\s*effects)\\b",
+      "message": "Avoid absolute safety claims like ‘no side effects’.",
+      "suggestion": "Use qualified language like 'well-tolerated' with evidence."
+    },
+    {
+      "id": "instant-fast-claim",
+      "label": "Claims of instant or rapid relief",
+      "severity": "MEDIUM",
+      "type": "regex",
+      "tags": ["claims", "promises"],
+      "pattern": "\\b(instant\\s+relief|fast[- ]acting|relief\\s+in\\s+minutes?)\\b",
+      "message": "Time-based efficacy claims must be supported with data.",
+      "suggestion": "Cite evidence or avoid specifying relief times."
+    },
+    {
+      "id": "lifestyle-claim",
+      "label": "Broad lifestyle or wellness claim",
+      "severity": "MEDIUM",
+      "type": "regex",
+      "tags": ["claims", "wellness"],
+      "pattern": "\\b(transforms?\\s+life|life[- ]changing|for\\s+a\\s+better\\s+you|ultimate\\s+health)\\b",
+      "message": "Avoid exaggerated lifestyle or wellness claims.",
+      "suggestion": "Use medically grounded, indication-based language."
+    },
+    {
+      "id": "emotional-visuals",
+      "label": "Emotionally suggestive visuals",
+      "severity": "MEDIUM",
+      "type": "regex",
+      "tags": ["visual", "emotional"],
+      "pattern": "\\b(images?\\s+of\\s+(suffering|miracle|happy\\s+family|before\\s+and\\s+after))\\b",
+      "message": "Avoid overly emotional or misleading imagery.",
+      "suggestion": "Use objective, medically relevant visuals with disclosures if illustrative."
+    }
+
+  ]
+}
